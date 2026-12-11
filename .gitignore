@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+data/train.jsonl
+data/validation.jsonl
+data/test.jsonl
+data/manifest.json
+data/cache/
+outputs/
+predictions/
