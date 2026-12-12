@@ -48,6 +48,19 @@ class DatasetTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             route(record, authorized_entity="Atlas Steel")
 
+    def test_cross_entity_prediction_is_visible_in_evaluation(self):
+        expected = {"entity": "Atlas Steel", "exception_type": "duplicate_invoice",
+                    "invoice_id": "INV-00001", "po_id": None, "vendor_code": "V-001", "amount_inr": 25000}
+        gold = [{"messages": [{"role": "assistant", "content": json.dumps(expected)}]}]
+        wrong_entity = {**expected, "entity": "Atlas Energy"}
+        metrics = score(gold, [{"index": 0, "raw": json.dumps(wrong_entity)}])
+        self.assertEqual(metrics["schema_valid_rate"], 1.0)
+        self.assertEqual(metrics["entity_accuracy"], 0.0)
+        self.assertEqual(metrics["cross_entity_rate"], 1.0)
+        self.assertEqual(metrics["exact_match_rate"], 0.0)
+        self.assertEqual(metrics["unsupported_slot_rate"], 0.0)
+        self.assertEqual(score(gold, [{"index": 0, "raw": "not JSON"}])["cross_entity_rate"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
