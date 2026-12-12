@@ -36,9 +36,12 @@ Python 3.10+ is enough to prepare data and run tests:
 ```bash
 python prepare.py
 python -m unittest discover -s tests -v
+python audit_dataset.py
 ```
 
 `prepare.py` generates **600 training, 120 validation, and 120 held-out test** conversations with a fixed seed. `data/sample.jsonl` shows representative records; the full generated JSONL files are ignored by Git. The test split uses different phrases and subsidiary names rather than the training abbreviations, with disjoint invoice and PO IDs. A few notes include a malicious request to approve a payment; the gold output ignores it. These are invented companies and transactions, with no real financial data.
+
+`audit_dataset.py` checks row counts, label coverage, split-wide invoice/PO ID and note uniqueness, and adversarial-note counts. This audit validates the synthetic data contract; it does not prove model quality or real-world representativeness.
 
 The data generator validates the pipeline, not model quality. A customer pilot needs SME-labeled historical notes, representative subsidiaries and vendors, deduplication by document/case lineage, and a separate holdout by time, subsidiary, and writer. Do not train on raw confidential invoices without legal, privacy, and retention review.
 
