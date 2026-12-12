@@ -30,7 +30,7 @@ def score(gold: list[dict], predictions: list[dict]) -> dict:
     predicted = {row["index"]: row["raw"] for row in predictions}
     if len(predicted) != len(predictions) or set(predicted) != set(expected):
         raise ValueError("Exactly one prediction per gold index is required")
-    valid_count = exact = kind_correct = unsupported = 0
+    valid_count = exact = kind_correct = entity_correct = unsupported = 0
     by_kind = {kind: {"n": 0, "exact": 0} for kind in KINDS}
     for i, target in expected.items():
         group = by_kind[target["exception_type"]]
@@ -46,11 +46,13 @@ def score(gold: list[dict], predictions: list[dict]) -> dict:
         exact += match
         group["exact"] += match
         kind_correct += actual["exception_type"] == target["exception_type"]
+        entity_correct += actual["entity"] == target["entity"]
         unsupported += any(actual[k] is not None and actual[k] != target[k]
                            for k in ("invoice_id", "po_id", "vendor_code", "amount_inr"))
     n = len(expected)
     return {"n": n, "schema_valid_rate": valid_count/n, "exact_match_rate": exact/n,
-            "exception_type_accuracy": kind_correct/n, "unsupported_slot_rate": unsupported/n,
+            "exception_type_accuracy": kind_correct/n, "entity_accuracy": entity_correct/n,
+            "cross_entity_rate": (valid_count-entity_correct)/n, "unsupported_slot_rate": unsupported/n,
             "exact_match_by_type": {k: (v["exact"]/v["n"] if v["n"] else 0) for k, v in sorted(by_kind.items())}}
 
 
